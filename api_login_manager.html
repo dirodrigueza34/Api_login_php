@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Login Manager</title>
+    <!-- Incluimos iconos de FontAwesome para que se vea igual que el de tu compañera -->
+    <link rel="stylesheet" href="https://cloudflare.com">
+    <style>
+        /* Fondo degradado azul idéntico al de la referencia */
+        body {
+            font-family: "Arial Narrow", "Franklin Gothic Medium", sans-serif;
+            background: linear-gradient(135deg, #092047 0%, #1e5bb8 50%, #2979ff 100%);
+            background-attachment: fixed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        
+        /* Contenedor blanco redondeado */
+        .contenedor {
+            background-color: #ffffff;
+            padding: 40px 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            width: 100%;
+            max-width: 460px;
+            text-align: center;
+        }
+        
+        /* Contenedor del Logo de tu marca */
+        .logo-marca {
+            width: 90px;
+            height: 90px;
+            background-color: #050b14; /* Fondo oscuro para resaltar el logo */
+            margin: 0 auto 15px auto;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        .logo-marca img {
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+        }
+        
+        h2 {
+            font-size: 28px;
+            color: #0f172a;
+            margin: 0 0 5px 0;
+            font-weight: bold;
+        }
+        
+        .subtitulo {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+        
+        /* Pestañas de navegación superiores (Registrarse / Iniciar Sesión) */
+        .pestanas-navegacion {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+        .btn-pestana {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            font-family: inherit;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        .btn-pestana.activo {
+            background-color: #2563eb;
+            color: white;
+        }
+        .btn-pestana.inactivo {
+            background-color: #e2e8f0;
+            color: #475569;
+        }
+        
+        .titulo-accion {
+            font-size: 22px;
+            color: #0f172a;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        
+        /* Formulario y campos */
+        .campo-formulario {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #334155;
+            font-size: 14px;
+        }
+        label i {
+            margin-right: 5px;
+            color: #2563eb;
+        }
+        
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 14px;
+            box-sizing: border-box;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            outline: none;
+            background-color: #f8fafc;
+            transition: all 0.3s ease;
+        }
+        
+        /* Efecto de enfoque verde manzana solicitado */
+        input[type="text"]:focus, input[type="password"]:focus {
+            border-color: #7cfc00; 
+            box-shadow: 0 0 10px rgba(124, 252, 0, 0.6);
+            background-color: #ffffff;
+        }
+        
+        /* Botón de acción principal abajo */
+        .btn-enviar {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background-color: #0f172a;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            font-family: inherit;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background-color 0.2s;
+        }
+        .btn-enviar:hover {
+            background-color: #1e293b;
+        }
+        
+        /* Consola de visualización JSON */
+        .seccion-respuesta {
+            margin-top: 25px;
+            border-top: 3px solid #7cfc00;
+            padding-top: 15px;
+            text-align: left;
+        }
+        .titulo-respuesta {
+            text-align: center;
+            font-weight: bold;
+            color: #0f172a;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        pre {
+            background-color: #1e1e1e;
+            color: #39ff14;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 13px;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="contenedor">
+    <!-- Espacio para el logo de tu propia marca -->
+    <div class="logo-marca">
+        <!-- Reemplaza 'tu_logo.png' por el nombre de tu propio logo si tienes uno -->
+        <img src="logo.png" alt="Logo">
+    </div>
+    
+    <!-- Cambia este nombre por el nombre de tu proyecto o tu apellido -->
+    <h2 id="nombre-software">SIMPLEX Software</h2>
+    <div class="subtitulo">Construcción de API para Registro e Inicio de Sesión</div>
+    
+    <!-- Pestañas interactivas -->
+    <div class="pestanas-navegacion">
+        <button id="tab-registro" class="btn-pestana activo" onclick="cambiarVista('registro')">
+            <i class="fa-solid fa-user-plus"></i> Registrarse
+        </button>
+        <button id="tab-login" class="btn-pestana inactivo" onclick="cambiarVista('login')">
+            <i class="fa-solid fa-right-to-bracket"></i> Iniciar sesión
+        </button>
+    </div>
+    
+    <!-- Título dinámico del formulario -->
+    <div id="formulario-titulo" class="titulo-accion">Crear Cuenta</div>
+    
+    <!-- Campos del formulario -->
+    <div class="campo-formulario">
+        <label for="usuario"><i class="fa-solid fa-user"></i> Usuario</label>
+        <input type="text" id="usuario" placeholder="Ej. DeicyM" required>
+    </div>
+    
+    <div class="campo-formulario">
+        <label for="password"><i class="fa-solid fa-lock"></i> Contraseña</label>
+        <input type="password" id="password" placeholder="******" required>
+    </div>
+    
+    <button id="btn-principal" class="btn-enviar" onclick="ejecutarAccion()">Registrar Cuenta</button>
+    
+    <!-- Bloque de respuesta JSON obligatorio -->
+    <div class="seccion-respuesta">
+        <div class="titulo-respuesta">Respuesta del Servidor</div>
+        <pre id="json-output">// Los datos en formato JSON se reflejarán aquí...</pre>
+    </div>
+</div>
+
+<script>
+    // Variable global para controlar qué acción se está ejecutando
+    let accionActual = 'registro';
+
+    // Cambia visualmente el formulario entre registro y login sin recargar la página
+    function cambiarVista(vista) {
+        accionActual = vista;
+        const tabRegistro = document.getElementById('tab-registro');
+        const tabLogin = document.getElementById('tab-login');
+        const titulo = document.getElementById('formulario-titulo');
+        const btn = document.getElementById('btn-principal');
+        
+        if (vista === 'registro') {
+            tabRegistro.className = 'btn-pestana activo';
+            tabLogin.className = 'btn-pestana inactivo';
+            titulo.textContent = 'Crear Cuenta';
+            btn.textContent = 'Registrar Cuenta';
+        } else {
+            tabRegistro.className = 'btn-pestana inactivo';
+            tabLogin.className = 'btn-pestana activo';
+            titulo.textContent = 'Ingresar al Sistema';
+            btn.textContent = 'Iniciar Sesión';
+        }
+    }
+
+    // Elige a qué archivo de PHP apuntar de acuerdo a la pestaña activa
+    function ejecutarAccion() {
+        if (accionActual === 'registro') {
+            procesarSolicitud('register.php');
+        } else {
+            procesarSolicitud('login.php');
+        }
+    }
+
+    // Comunicación Fetch con el Servidor PHP
+    async function procesarSolicitud(endpoint) {
+        const usuarioInput = document.getElementById('usuario').value.trim();
+        const passwordInput = document.getElementById('password').value;
+        const outputBlock = document.getElementById('json-output');
+
+        if (!usuarioInput || !passwordInput) {
+            outputBlock.textContent = JSON.stringify({ "error": "Por favor completa todos los campos" }, null, 4);
+            return;
+        }
+
+        const datosCuerpo = {
+            usuario: usuarioInput,
+            password: passwordInput
+        };
+
+        try {
+            const respuesta = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(datosCuerpo)
+            });
+
+            const resultadoJson = await respuesta.json();
+            outputBlock.textContent = JSON.stringify(resultadoJson, null, 4);
+
+        } catch (error) {
+            outputBlock.textContent = JSON.stringify({ "error": "No se pudo conectar con el servicio web local" }, null, 4);
+        }
+    }
+</script>
+
+</body>
+</html>
+
