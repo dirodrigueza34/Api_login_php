@@ -60,7 +60,7 @@ if ($user && password_verify($password, $user["password"])) {
     // Almacenar el nombre del usuario autenticado en la sesión global
     $_SESSION["usuario"] = $user["usuario"];
 
-    http_response_code(200); // Código HTTP de éxito rotundo
+    http_response_code(200); 
     echo json_encode([
         "success" => true,
         "message" => "Autenticación satisfactoria"
